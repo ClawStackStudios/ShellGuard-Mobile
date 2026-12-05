@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.0.32] - 2026-12-05 (Build 32) — Hotfix: Fail-Closed Device Vault, Attachment Parent Linkage & Batch Delete Sync
+### Added
+- **`DeviceVault` Interface & `FakeDeviceVault` (`DeviceVault.kt`, `FakeDeviceVault.kt`)**: Decoupled `PinAuthManager`, `VaultLockManager`, `SyncRepository`, `VaultBackupEngine`, `AppContainer`, and unit tests from concrete `EncryptedDeviceVault` for isolated Robolectric testing without hardware KeyStore (PR #6, PR #38).
+
+### Changed
+- **Batched Pending-Delete Sync (`SyncRepository.kt`)**: Replaced N+1 per-item `deleteById()` Room queries in `pushPendingChanges()` (Pearls, Notes, SSH Keys) with `.chunked(500).forEach { deleteBatch(...) }` (PR #8).
+
+### Fixed
+- **Attachment Parent Linkage (`ItemFormViewModel.kt`)**: Passed `parentId = state.id`, `parentType` (`"password"` | `"identity"` | `"note"` | `"key"`), and `category` from `stageAttachment()` to `SyncRepository.stageAttachment()` so `POST /api/attachments` receives valid parent references (PR #37).
+
+### Security
+- **Fail-Closed `EncryptedDeviceVault` (`EncryptedDeviceVault.kt`)**: Removed the cleartext `SharedPreferences` fallback (`shellguard_device_vault_test`); `EncryptedSharedPreferences.create()` failures now throw a fail-closed `SecurityException` (PR #6, PR #38).
+
+### Verified
+- **Cloud CI Test Suite**: **157/157 unit and Robolectric tests passing green** on GitHub Actions (`Continuous Integration & Verification`, Run `47524885967`).
+
 ## [0.0.0.31] - 2026-11-22 (Build 31) — Hotfix: First-Class Identity Vault Items & Backup/Bitwarden Import Parity
 ### Added
 - **First-Class Identity Vault Items (`VaultDomainModels.kt`, `IdentityFieldMapper.kt`, `SyncRepository.kt`)**: Added `VaultItemDomain.IDENTITY`, `IdentityDetail` with 18 structured personal/contact/address/identification fields + computed `Full Name` & `Location`, bidirectional projection over `VaultPearlEntity(type = "identity")` (`AAD = vault_pearls_custom:<id>`), and `getIdentityDetail` / `saveIdentityDetail` / `deleteItem` repository support (#35, PR #36).
@@ -292,7 +308,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   <sub>Engineered with precision for the ClawStack / ShellGuard ecosystem.</sub>
 </div>
 
-[Unreleased]: https://github.com/ClawStackStudios/ShellGuard-Mobile/compare/v0.0.0.31...HEAD
+[Unreleased]: https://github.com/ClawStackStudios/ShellGuard-Mobile/compare/v0.0.0.32...HEAD
+[0.0.0.32]: https://github.com/ClawStackStudios/ShellGuard-Mobile/compare/v0.0.0.31...v0.0.0.32
 [0.0.0.31]: https://github.com/ClawStackStudios/ShellGuard-Mobile/compare/v0.0.0.30...v0.0.0.31
 [0.0.0.30]: https://github.com/ClawStackStudios/ShellGuard-Mobile/compare/v0.0.0.20...v0.0.0.30
 [0.0.0.20]: https://github.com/ClawStackStudios/ShellGuard-Mobile/compare/v0.0.0.14...v0.0.0.20

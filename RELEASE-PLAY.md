@@ -3,6 +3,19 @@
 > **Single Source of Truth for Google Play Store What's New Notes**  
 > *Google Play enforces a strict 500-character limit per localized language block.*
 
+## `v0.0.0.32` — Fail-Closed KeyStore, Attachment Linkage & Batch Sync (Build 32)
+
+```xml
+<en-US>
+• Fail-Closed Device Vault: Removed cleartext SharedPreferences fallback; KeyStore failures now fail closed with SecurityException.
+• Attachment Parent Linkage: Staged attachments on Logins, Identities, Notes & SSH Keys now bind parent_id and parent_type for clean server sync.
+• Batch Delete Sync: Eliminated N+1 Room queries during pending-delete reconciliation.
+• 157 Tests Green on Cloud CI.
+</en-US>
+```
+
+---
+
 ## `v0.0.0.31` — Identity Vault Items & Backup/Bitwarden Import Parity (Build 31)
 
 ```xml

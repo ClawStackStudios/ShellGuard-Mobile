@@ -1,9 +1,9 @@
 ---
 roadmap_version: 2.0.0
-last_updated: 2026-11-22
+last_updated: 2026-12-05
 meta_phase: "Feature Verification and Polish"
-current_position: "Hotfix v0.0.0.31 (Build 31): First-Class Identity Vault Items & Backup/Bitwarden Import Parity (#35) — Complete; Next: Stage 4 (v0.0.0.40)"
-baseline_release: "v0.0.0.31 (Build 31) Staged"
+current_position: "Hotfix v0.0.0.32 (Build 32): Fail-Closed Device Vault, Attachment Parent Linkage & Batch Delete Sync — Complete; Next: Stage 4 (v0.0.0.40)"
+baseline_release: "v0.0.0.32 (Build 32) Staged"
 target_release: "v0.0.1.0 (Build 50) Production Release Candidate"
 statistics:
   description: "Meta-Phase roadmap for holistic feature verification, full server sync parity, mental flow ergonomics, and Android production polish."
