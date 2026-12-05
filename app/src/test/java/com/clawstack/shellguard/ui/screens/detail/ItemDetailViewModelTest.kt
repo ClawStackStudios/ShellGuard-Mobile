@@ -3,8 +3,10 @@ package com.clawstack.shellguard.ui.screens.detail
 import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
+import com.clawstack.shellguard.crypto.DeviceVault
+import com.clawstack.shellguard.crypto.FakeDeviceVault
 import com.clawstack.shellguard.crypto.ShellCryptionEngine
-import com.clawstack.shellguard.di.DefaultAppContainer
+import com.clawstack.shellguard.di.AppContainer
 import com.clawstack.shellguard.domain.models.PearlDetail
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,9 +33,37 @@ import java.io.File
 @Config(sdk = [34])
 class ItemDetailViewModelTest {
 
+    private class FakeDetailAppContainer(
+        private val context: Context,
+        override val deviceVault: DeviceVault = FakeDeviceVault()
+    ) : AppContainer {
+        override val keyStoreHelper get() = com.clawstack.shellguard.crypto.AndroidKeyStoreHelper
+        override val clawCrypto get() = com.clawstack.shellguard.crypto.ClawCrypto
+        override val cryptoEngine get() = ShellCryptionEngine
+        override val database by lazy { com.clawstack.shellguard.data.local.ShellGuardDatabase.getInMemoryDatabase(context) }
+        override val connectivityMonitor by lazy { com.clawstack.shellguard.data.repository.ConnectivityMonitor(context) }
+        override val vaultLockManager by lazy { com.clawstack.shellguard.crypto.VaultLockManager(context, deviceVault) }
+        override val settingsRepository by lazy { com.clawstack.shellguard.data.local.SettingsRepositoryImpl(context) }
+        override val pinAuthManager by lazy { com.clawstack.shellguard.crypto.PinAuthManager(deviceVault, settingsRepository) }
+        override val backupEngine by lazy { com.clawstack.shellguard.data.backup.VaultBackupEngine(database, deviceVault) }
+        override val attachmentVaultManager by lazy { com.clawstack.shellguard.data.local.AttachmentVaultManager(context) }
+        override val syncRepository by lazy {
+            com.clawstack.shellguard.data.repository.SyncRepository(
+                database = database,
+                clientProvider = { baseUrl -> getClient(baseUrl) },
+                deviceVault = deviceVault,
+                connectivityMonitor = connectivityMonitor,
+                attachmentVaultManager = attachmentVaultManager
+            )
+        }
+        override fun getClient(baseUrl: String) = com.clawstack.shellguard.data.remote.ShellGuardClient(
+            if (baseUrl.isBlank()) "http://localhost:6565" else baseUrl
+        )
+    }
+
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var context: Context
-    private lateinit var appContainer: DefaultAppContainer
+    private lateinit var appContainer: AppContainer
     private val testOwnerUuid = "detail-test-owner-uuid"
     private lateinit var pearlId: String
 
@@ -41,7 +71,7 @@ class ItemDetailViewModelTest {
     fun setUp() = runBlocking {
         Dispatchers.setMain(testDispatcher)
         context = ApplicationProvider.getApplicationContext()
-        appContainer = DefaultAppContainer(context)
+        appContainer = FakeDetailAppContainer(context)
 
         val testHuKey = "hu-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         val shellKey = ShellCryptionEngine.deriveShellKey(testHuKey, testOwnerUuid)
