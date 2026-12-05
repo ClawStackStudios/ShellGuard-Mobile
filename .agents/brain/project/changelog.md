@@ -315,3 +315,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Implemented `CustomFieldWireSerializer` emitting Web-canonical `name` + lowercase `type` (`text|hidden|checkbox|linked`) with backward fallback for legacy Mobile `label` + uppercase enum values.
 - Hardened `VaultBackupEngine` with `coerceInputValues = true`, v1.0 `SHELLGUARD_PLAIN` format detection (`"items"`), and full Bitwarden `type: 1..5` (including `type: 4` Identity) ingestion.
 - Extracted modular `IdentityFormSection.kt` and `IdentityDetailSection.kt` UI composables with masked `SSN`/`Passport Number`/`License Number` and Claw Re-Prompt enforcement; 155/155 tests green on Cloud CI.
+
+## [0.0.0.32] - 2026-12-05 (Build 32) — Hotfix: Fail-Closed Device Vault, Attachment Parent Linkage & Batch Delete Sync
+- Removed cleartext `SharedPreferences` fallback in `EncryptedDeviceVault.kt` in favor of fail-closed `SecurityException` + `DeviceVault` interface & `FakeDeviceVault` test double (PR #6, PR #38).
+- Passed `parentId`, `parentType`, and `category` in `ItemFormViewModel.stageAttachment()` for `POST /api/attachments` parity (PR #37).
+- Replaced N+1 pending-delete `deleteById()` loops in `SyncRepository.pushPendingChanges()` with batched `deleteBatch()` (PR #8); 157/157 tests green on Cloud CI.
